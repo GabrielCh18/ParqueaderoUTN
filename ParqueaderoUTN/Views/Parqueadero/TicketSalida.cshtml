@@ -1,0 +1,61 @@
+﻿@model ParqueaderoUTN.Models.RegistroParqueo
+
+@{
+    ViewData["Title"] = "Comprobante de Salida";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-success text-white text-center">
+                    <h4><i class="bi bi-ticket-perforated"></i> Ticket de Pago</h4>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <h2 class="display-6">Placa: <strong>@Model.Placa</strong></h2>
+                        <span class="badge bg-secondary">Tarifa @Model.TipoTarifa</span>
+                    </div>
+
+                    <table class="table table-borderless">
+                        <tr>
+                            <td><strong>Ingreso:</strong></td>
+                            <td class="text-end">@Model.FechaIngreso.ToString("g")</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Salida:</strong></td>
+                            <td class="text-end">@Model.FechaSalida?.ToString("g")</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Tiempo Total:</strong></td>
+                            <td class="text-end">@Model.HorasCalculadas horas</td>
+                        </tr>
+                        <tr class="border-top">
+                            <td><h4 class="mt-2">Total a Pagar:</h4></td>
+                            <td class="text-end text-success"><h4 class="mt-2">$@Model.MontoCobrado</h4></td>
+                        </tr>
+                    </table>
+
+                    <div class="alert alert-info py-2 text-center">
+                        <small>Método de Pago: @Model.MetodoPago</small>
+                    </div>
+
+                    @if (Model.HorasCalculadas > 5)
+                    {
+                        <div class="text-center text-muted">
+                            <small><i class="bi bi-info-circle"></i> Se aplicó tarifa diaria por exceder 5 horas.</small>
+                        </div>
+                    }
+                </div>
+                <div class="card-footer bg-light text-center">
+                    <a asp-action="Index" class="btn btn-outline-primary">
+                        <i class="bi bi-arrow-left"></i> Volver al Inicio
+                    </a>
+                    <button class="btn btn-dark" onclick="window.print()">
+                        <i class="bi bi-printer"></i> Imprimir Recibo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

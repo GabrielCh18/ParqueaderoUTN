@@ -1,0 +1,116 @@
+﻿@model IEnumerable<ParqueaderoUTN.Models.RegistroParqueo>
+
+@{
+    ViewData["Title"] = "Gestión de Parqueadero";
+}
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4"><i class="bi bi-p-square-fill text-primary"></i> Sistema de Parqueadero UTN</h2>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Registrar Ingreso</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="RegistrarIngreso" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">Placa del Vehículo</label>
+                            <input type="text" name="placa" class="form-control" placeholder="ABC-1234" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Tipo de Tarifa</label>
+                            <select name="tipoTarifa" class="form-select">
+                                <option value="Estándar">Estándar ($1/h - $5/día)</option>
+                                <option value="VIP">VIP ($2/h - $8/día)</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Observaciones (Opcional)</label>
+                            <textarea name="observaciones" class="form-control" rows="2"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="bi bi-box-arrow-in-right"></i> Registrar Entrada
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Vehículos en el Parqueadero</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Placa</th>
+                                <th>Tipo</th>
+                                <th>Ingreso</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Where(r => r.FechaSalida == null))
+                            {
+                                <tr>
+                                    <td><strong>@item.Placa</strong></td>
+                                    <td>
+                                        <span class="badge @(item.TipoTarifa == "VIP" ? "bg-warning text-dark" : "bg-info")">
+                                            @item.TipoTarifa
+                                        </span>
+                                    </td>
+                                    <td>@item.FechaIngreso.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>
+                                        <button class="btn btn-danger btn-sm" onclick="abrirModalSalida('@item.Placa')">
+                                            Registrar Salida
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="modalSalida" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="RegistrarSalida" method="post">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">Confirmar Salida</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="placa" id="placaSalida" />
+                    <p>¿Está seguro que desea registrar la salida del vehículo <strong id="textoPlaca"></strong>?</p>
+                    <div class="mb-3">
+                        <label class="form-label">Método de Pago</label>
+                        <select name="metodoPago" class="form-select">
+                            <option value="Efectivo">Efectivo</option>
+                            <option value="Transferencia">Transferencia</option>
+                            <option value="Tarjeta">Tarjeta</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger">Procesar Pago y Salida</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function abrirModalSalida(placa) {
+        document.getElementById('placaSalida').value = placa;
+        document.getElementById('textoPlaca').innerText = placa;
+        new bootstrap.Modal(document.getElementById('modalSalida')).show();
+    }
+</script>
