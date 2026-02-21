@@ -31,23 +31,21 @@ namespace ParqueaderoUTN.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("FechaIngreso")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<DateTime?>("FechaSalida")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<int?>("HorasCalculadas")
                         .HasColumnType("integer");
 
                     b.Property<string>("MetodoPago")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<decimal?>("MontoCobrado")
                         .HasColumnType("numeric");
 
                     b.Property<string>("Observaciones")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("Placa")
@@ -59,7 +57,6 @@ namespace ParqueaderoUTN.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("UsuarioOperador")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");

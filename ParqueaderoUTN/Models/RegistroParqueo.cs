@@ -15,8 +15,8 @@ namespace ParqueaderoUTN.Models
         public DateTime? FechaSalida { get; set; }
         public int? HorasCalculadas { get; set; }
         public decimal? MontoCobrado { get; set; }
-        public string MetodoPago { get; set; }
-        public string UsuarioOperador { get; set; }
-        public string Observaciones { get; set; }
+        public string? MetodoPago { get; set; }
+        public string? UsuarioOperador { get; set; }
+        public string? Observaciones { get; set; }
     }
 }

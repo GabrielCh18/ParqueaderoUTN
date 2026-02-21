@@ -18,22 +18,52 @@ namespace ParqueaderoUTN.Controllers
             _calculadora = calculadora;
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Index()
+        {
+            // Buscar en la base de datos todos los vehículos que siguen en el parqueadero (FechaSalida es nulo)
+            var vehiculosDentro = await _context.RegistrosParqueo
+                .Where(r => r.FechaSalida == null)
+                .OrderByDescending(r => r.FechaIngreso)
+                .ToListAsync();
+
+            // Enviar esa lista a la vista Index.cshtml
+            return View(vehiculosDentro);
+        }
+
         // 1. REGISTRAR INGRESO [cite: 22, 31]
+        // 1. REGISTRAR INGRESO
         [HttpPost]
         public async Task<IActionResult> RegistrarIngreso(string placa, string tipoTarifa, string observaciones)
         {
+            // NUEVA VALIDACIÓN: Buscar si el vehículo ya está parqueado (FechaSalida es null)
+            var vehiculoYaEstaAdentro = await _context.RegistrosParqueo
+                .FirstOrDefaultAsync(r => r.Placa == placa && r.FechaSalida == null);
+
+            if (vehiculoYaEstaAdentro != null)
+            {
+                // Si lo encuentra, enviamos un mensaje de error a la vista y cancelamos el registro
+                TempData["Error"] = $"El vehículo con placa {placa} ya se encuentra dentro del parqueadero.";
+                return RedirectToAction("Index");
+            }
+
+            // Si no está adentro, procedemos a registrarlo normalmente
             var nuevoIngreso = new RegistroParqueo
             {
-                Placa = placa, // [cite: 17]
+                Placa = placa,
                 TipoTarifa = tipoTarifa, // VIP o Estándar 
-                FechaIngreso = DateTime.Now, // [cite: 17]
+                FechaIngreso = DateTime.Now,
                 Observaciones = observaciones,
-                UsuarioOperador = "Admin" // Ejemplo opcional [cite: 17]
+                UsuarioOperador = "Admin" // Ejemplo opcional
             };
 
             _context.RegistrosParqueo.Add(nuevoIngreso);
             await _context.SaveChangesAsync();
-            return RedirectToAction("Index"); // O a una vista de confirmación
+
+            // Opcional: Mensaje de éxito
+            TempData["Exito"] = "Vehículo ingresado correctamente.";
+
+            return RedirectToAction("Index");
         }
 
         // 2. REGISTRAR SALIDA Y CALCULAR PAGO [cite: 23, 32]
