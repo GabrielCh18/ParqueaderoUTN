@@ -21,22 +21,20 @@ namespace ParqueaderoUTN.Controllers
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            // Buscar en la base de datos todos los vehículos que siguen en el parqueadero (FechaSalida es nulo)
+            // Buscar en la base de datos todos los vehículos que siguen en el parqueadero 
             var vehiculosDentro = await _context.RegistrosParqueo
                 .Where(r => r.FechaSalida == null)
                 .OrderByDescending(r => r.FechaIngreso)
                 .ToListAsync();
 
-            // Enviar esa lista a la vista Index.cshtml
             return View(vehiculosDentro);
         }
 
-        // 1. REGISTRAR INGRESO [cite: 22, 31]
-        // 1. REGISTRAR INGRESO
+        // REGISTRAR INGRESO
         [HttpPost]
         public async Task<IActionResult> RegistrarIngreso(string placa, string tipoTarifa, string observaciones)
         {
-            // NUEVA VALIDACIÓN: Buscar si el vehículo ya está parqueado (FechaSalida es null)
+            //Buscar si el vehículo ya está parqueado
             var vehiculoYaEstaAdentro = await _context.RegistrosParqueo
                 .FirstOrDefaultAsync(r => r.Placa == placa && r.FechaSalida == null);
 
@@ -54,49 +52,49 @@ namespace ParqueaderoUTN.Controllers
                 TipoTarifa = tipoTarifa, // VIP o Estándar 
                 FechaIngreso = DateTime.Now,
                 Observaciones = observaciones,
-                UsuarioOperador = "Admin" // Ejemplo opcional
+                UsuarioOperador = "Admin" 
             };
 
             _context.RegistrosParqueo.Add(nuevoIngreso);
             await _context.SaveChangesAsync();
 
-            // Opcional: Mensaje de éxito
+            // Mensaje de éxito
             TempData["Exito"] = "Vehículo ingresado correctamente.";
 
             return RedirectToAction("Index");
         }
 
-        // 2. REGISTRAR SALIDA Y CALCULAR PAGO [cite: 23, 32]
+        // REGISTRAR SALIDA Y CALCULAR PAGO 
         [HttpPost]
         public async Task<IActionResult> RegistrarSalida(string placa, string metodoPago)
         {
-           // Buscar el vehículo que no ha salido aún [cite: 25, 50]
+           // Buscar el vehículo que no ha salido aún 
             var registro = await _context.RegistrosParqueo
                 .FirstOrDefaultAsync(r => r.Placa == placa && r.FechaSalida == null);
 
             if (registro == null) return NotFound("Vehículo no encontrado en el parqueadero.");
 
-            registro.FechaSalida = DateTime.Now; // [cite: 18, 49]
+            registro.FechaSalida = DateTime.Now; 
 
-            // Calcular tiempo (redondeando hacia arriba la hora iniciada) [cite: 62]
+            // Calcular tiempo (redondeando hacia arriba la hora iniciada)
             var diferencia = registro.FechaSalida.Value - registro.FechaIngreso;
             int horas = (int)Math.Ceiling(diferencia.TotalHours);
             if (horas == 0) horas = 1; // Mínimo 1 hora
 
-            registro.HorasCalculadas = horas; // [cite: 18]
+            registro.HorasCalculadas = horas; 
 
-            // Aplicar Regla del Examen: > 5 horas es tarifa diaria [cite: 9, 10, 50]
+            // Aplicar Regla: > 5 horas es tarifa diaria
             registro.MontoCobrado = _calculadora.CalcularMonto(horas, registro.TipoTarifa);
-            registro.MetodoPago = metodoPago; // [cite: 18]
+            registro.MetodoPago = metodoPago; 
 
-            await _context.SaveChangesAsync(); // Persistencia [cite: 5, 51]
+            await _context.SaveChangesAsync();  
             return View("TicketSalida", registro);
         }
 
-        // 3. CONSULTAR HISTORIAL Y REPORTE DE RECAUDACIÓN
+        // CONSULTAR HISTORIAL Y REPORTE DE RECAUDACIÓN
         public async Task<IActionResult> Historial(string buscarPlaca, DateTime? fechaInicio, DateTime? fechaFin)
         {
-            // Empezamos buscando solo los vehículos que ya salieron (que tienen cobro)
+            // Empezamos buscando solo los vehículos que ya salieron
             var query = _context.RegistrosParqueo.Where(r => r.FechaSalida != null).AsQueryable();
 
             // Filtro 1: Por Placa
